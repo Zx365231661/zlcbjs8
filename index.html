@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无无明计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h3 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #ff0000; /* 红色 */
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        input {
+            width: 60%; /* 缩短输入框长度 */
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-calc {
+            background: #409eff;
+            color: white;
+        }
+        
+        .btn-clear {
+            background: #f5f7fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        .result-box {
+            border: 1px solid #ffcc00;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-title {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 20px; /* 放大字体 */
+            color: #ff0000; /* 红色 */
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .support-value {
+            font-size: 16px; /* 普通黑色字体 */
+            color: #333;
+            margin: 5px 0;
+        }
+        
+        /* 图形区域 */
+        .chart-area {
+            position: relative;
+            height: 180px;
+            border: 1px dashed #ccc;
+            margin-top: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 0 20px;
+        }
+        
+        .chart-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .chart-line {
+            position: absolute;
+            height: 1px;
+            background: #999;
+            transform-origin: left center;
+        }
+        
+        .chart-label {
+            position: absolute;
+            font-size: 12px;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h3>无无明计算器</h3>
+        <div class="subtitle">一命二运三风水四积阴德五读书</div>
+        
+        <div class="input-group">
+            <label for="high">请输入前高值:</label>
+            <input type="number" id="high" placeholder="前高值">
+        </div>
+        
+        <div class="input-group">
+            <label for="low">请输入底值:</label>
+            <input type="number" id="low" placeholder="底值">
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-calc" onclick="calculate()">推算</button>
+            <button class="btn-clear" onclick="clearAll()">清除</button>
+        </div>
+        
+        <div class="result-box">
+            <div class="result-title">计算结果</div>
+            <div class="result-value" id="safe-value">安全至值: </div>
+            <div class="support-value" id="support-value">复又回调可能支撑位: </div>
+        </div>
+        
+        <!-- 图形区域 -->
+        <div class="chart-area" id="chart-area">
+            <!-- 图形由JS动态生成 -->
+        </div>
+    </div>
+
+    <script>
+        // 100%还原你的最初计算逻辑
+        function calculate() {
+            const high = parseFloat(document.getElementById('high').value) || 0;
+            const low = parseFloat(document.getElementById('low').value) || 0;
+            
+            // 最初的正确逻辑：安全至值 = 底 + (前高 - 底) * 0.5；支撑位 = 底 + (前高 - 底) * 0.25
+            const safeValue = low + (high - low) * 0.5;
+            const supportValue = low + (high - low) * 0.25;
+            
+            // 显示结果
+            document.getElementById('safe-value').innerText = `安全至值: ${safeValue.toFixed(2)}`;
+            document.getElementById('support-value').innerText = `复又回调可能支撑位: ${supportValue.toFixed(2)}`;
+            
+            // 绘制图形
+            drawChart(high, low, safeValue, supportValue);
+        }
+        
+        // 绘制可视化图形
+        function drawChart(high, low, safe, support) {
+            const chart = document.getElementById('chart-area');
+            chart.innerHTML = ''; // 清空原有图形
+            
+            // 计算坐标（简化处理，假设图表高度为150px，底部为0，顶部为150）
+            const height = 150;
+            const bottom = 0;
+            const top = height;
+            
+            // 前高值（左上方）
+            const highX = 40;
+            const highY = top - (high / Math.max(high, low, safe)) * height * 0.8; // 按比例缩放
+            const highPoint = document.createElement('div');
+            highPoint.className = 'chart-point';
+            highPoint.style.left = `${highX}px`;
+            highPoint.style.top = `${highY}px`;
+            highPoint.style.background = '#000';
+            chart.appendChild(highPoint);
+            
+            const highLabel = document.createElement('div');
+            highLabel.className = 'chart-label';
+            highLabel.innerText = high.toFixed(2);
+            highLabel.style.left = `${highX}px`;
+            highLabel.style.top = `${highY - 15}px`;
+            chart.appendChild(highLabel);
+            
+            // 底值（中间下方）
+            const lowX = 120;
+            const lowY = top - (low / Math.max(high, low, safe)) * height * 0.8;
+            const lowPoint = document.createElement('div');
+            lowPoint.className = 'chart-point';
+            lowPoint.style.left = `${lowX}px`;
+            lowPoint.style.top = `${lowY}px`;
+            lowPoint.style.background = '#f00';
+            chart.appendChild(lowPoint);
+            
+            const lowLabel = document.createElement('div');
+            lowLabel.className = 'chart-label';
+            lowLabel.innerText = low.toFixed(2);
+            lowLabel.style.left = `${lowX}px`;
+            lowLabel.style.top = `${lowY + 15}px`;
+            chart.appendChild(lowLabel);
+            
+            // 安全至值（右上方）
+            const safeX = 200;
+            const safeY = top - (safe / Math.max(high, low, safe)) * height * 0.8;
+            const safePoint = document.createElement('div');
+            safePoint.className = 'chart-point';
+            safePoint.style.left = `${safeX}px`;
+            safePoint.style.top = `${safeY}px`;
+            safePoint.style.background = '#9400d3';
+            chart.appendChild(safePoint);
+            
+            const safeLabel = document.createElement('div');
+            safeLabel.className = 'chart-label';
+            safeLabel.innerText = safe.toFixed(2);
+            safeLabel.style.left = `${safeX}px`;
+            safeLabel.style.top = `${safeY - 15}px`;
+            chart.appendChild(safeLabel);
+            
+            // 连接前高和底
+            const line1 = document.createElement('div');
+            line1.className = 'chart-line';
+            line1.style.width = `${Math.sqrt(Math.pow(lowX - highX, 2) + Math.pow(lowY - highY, 2))}px`;
+            line1.style.left = `${highX}px`;
+            line1.style.top = `${highY}px`;
+            line1.style.transform = `rotate(${Math.atan2(lowY - highY, lowX - highX) * 180 / Math.PI}deg)`;
+            chart.appendChild(line1);
+            
+            // 连接底和安全至值
+            const line2 = document.createElement('div');
+            line2.className = 'chart-line';
+            line2.style.width = `${Math.sqrt(Math.pow(safeX - lowX, 2) + Math.pow(safeY - lowY, 2))}px`;
+            line2.style.left = `${lowX}px`;
+            line2.style.top = `${lowY}px`;
+            line2.style.transform = `rotate(${Math.atan2(safeY - lowY, safeX - lowX) * 180 / Math.PI}deg)`;
+            chart.appendChild(line2);
+        }
+        
+        // 清除功能
+        function clearAll() {
+            document.getElementById('high').value = '';
+            document.getElementById('low').value = '';
+            document.getElementById('safe-value').innerText = '安全至值: ';
+            document.getElementById('support-value').innerText = '复又回调可能支撑位: ';
+            document.getElementById('chart-area').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
